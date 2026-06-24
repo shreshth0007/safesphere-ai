@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeSphere AI - Personal Safety & Emergency Assistant</title>
+  
+  <!-- Font Families -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- Main Grid Layout -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-shield-halved logo-icon"></i>
+        <span class="brand-text">SafeSphere <span class="highlight">AI</span></span>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="map">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span data-i18n="nav_map">Safe Routes</span>
+        </button>
+        <button class="nav-item" data-tab="voice">
+          <i class="fa-solid fa-microphone"></i>
+          <span data-i18n="nav_voice">Voice Assist</span>
+        </button>
+        <button class="nav-item" data-tab="advisor">
+          <i class="fa-solid fa-robot"></i>
+          <span data-i18n="nav_advisor">AI Advisor</span>
+        </button>
+        <button class="nav-item" data-tab="contacts">
+          <i class="fa-solid fa-users"></i>
+          <span data-i18n="nav_contacts">Trusted Circle</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="status-indicator online"></span>
+          <span data-i18n="sys_online">System Secured</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Action Bar -->
+      <header class="top-bar">
+        <div class="header-left">
+          <h1 class="page-title" id="page-title" data-i18n="title_dashboard">Dashboard Summary</h1>
+          <p class="page-subtitle" id="page-subtitle" data-i18n="subtitle_dashboard">AI Safety monitoring is active.</p>
+        </div>
+        
+        <div class="header-right">
+          <!-- Notification / Disaster Alert Banner -->
+          <div class="disaster-banner hidden" id="disaster-banner">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="disaster-alert-text">Flood Warning in Area</span>
+            <button class="close-banner-btn" id="close-disaster-btn"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="lang-selector-container">
+            <i class="fa-solid fa-globe"></i>
+            <select id="lang-selector" class="lang-select">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="es">Español (Spanish)</option>
+              <option value="fr">Français (French)</option>
+            </select>
+          </div>
+
+          <!-- Active Alarms / Emergency Overlay Status -->
+          <div class="emergency-badge hidden" id="emergency-badge">
+            <span class="pulse-ring"></span>
+            <span data-i18n="sos_active">SOS ACTIVE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW: DASHBOARD -->
+      <section id="view-dashboard" class="content-view active">
+        <div class="dashboard-grid">
+          
+          <!-- Column 1: SOS & Status -->
+          <div class="card sos-card">
+            <h2 data-i18n="card_sos_title">Distress Beacon</h2>
+            <p class="card-desc" data-i18n="card_sos_desc">Tap and hold for 3 seconds or trigger voice commands in emergencies.</p>
+            
+            <div class="sos-button-wrapper">
+              <button class="sos-trigger-btn" id="sos-trigger-btn">
+                <span class="sos-inner-circle">
+                  <span class="sos-text">SOS</span>
+                </span>
+                <span class="sos-glow"></span>
+              </button>
+              <div class="sos-countdown hidden" id="sos-countdown">3</div>
+            </div>
+
+            <div class="sos-status-report">
+              <div id="sos-status-label" data-i18n="status_secure">Status: Secure</div>
+              <div id="sos-status-action" class="status-action-text" data-i18n="status_action_idle">No alerts broadcast.</div>
+            </div>
+            
+            <div class="quick-disaster-override">
+              <button class="btn btn-warning" id="sim-disaster-btn">
+                <i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="btn_sim_disaster">Simulate Disaster Alert</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Column 2: Agent Coordinator Activity Log -->
+          <div class="card agent-log-card">
+            <div class="card-header-flex">
+              <h2><i class="fa-solid fa-microchip"></i> <span data-i18n="coordinator_title">Agent Coordinator Console</span></h2>
+              <span class="badge agent-badge">Multi-Agent Engine v1.0</span>
+            </div>
+            <p class="card-desc" data-i18n="coordinator_desc">Monitors routing paths between safety sub-agents in real-time.</p>
+            
+            <div class="agent-console" id="agent-console">
+              <!-- Logs populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Row 2 / Grid items: Special Simulations & Quick Actions -->
+          <div class="card tracker-card">
+            <h2><i class="fa-solid fa-route"></i> <span data-i18n="tracker_title">Journey Tracker & Check-in</span></h2>
+            <p class="card-desc" data-i18n="tracker_desc">Set up a countdown reminder. Failing to check-in triggers the SOS Agent.</p>
+            
+            <div class="tracker-controls">
+              <div class="input-group">
+                <label for="tracker-duration" data-i18n="tracker_label">Target Duration (Minutes)</label>
+                <input type="number" id="tracker-duration" min="1" max="120" value="5">
+              </div>
+              <button class="btn btn-primary btn-block" id="start-tracker-btn"><i class="fa-solid fa-circle-play"></i> <span data-i18n="btn_start_journey">Start Journey Tracker</span></button>
+            </div>
+
+            <div class="active-tracker-status hidden" id="active-tracker-status">
+              <div class="timer-display" id="timer-display">05:00</div>
+              <p class="timer-helper" data-i18n="timer_helper">Safe arrival expected. Check-in needed before countdown ends.</p>
+              <button class="btn btn-success btn-block" id="checkin-btn"><i class="fa-solid fa-circle-check"></i> <span data-i18n="btn_checkin">Check In (I am Safe)</span></button>
+            </div>
+          </div>
+
+          <div class="card fake-call-card">
+            <h2><i class="fa-solid fa-phone-volume"></i> <span data-i18n="fake_call_title">Fake Emergency Call</span></h2>
+            <p class="card-desc" data-i18n="fake_call_desc">Schedule a simulated incoming call to quickly exit awkward or dangerous situations.</p>
+            
+            <div class="fake-call-controls">
+              <div class="input-group">
+                <label for="fake-call-caller" data-i18n="fake_caller_label">Caller Display Name</label>
+                <input type="text" id="fake-call-caller" value="Home Emergency (Dad)" placeholder="e.g. Dad, Dispatcher...">
+              </div>
+              <div class="fake-call-timers">
+                <button class="btn btn-outline" data-time="0" data-i18n="btn_now">Instant</button>
+                <button class="btn btn-outline" data-time="5">5s</button>
+                <button class="btn btn-outline" data-time="15">15s</button>
+                <button class="btn btn-outline" data-time="30">30s</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card fall-card">
+            <h2><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="fall_title">Fall & Accident Detection</span></h2>
+            <p class="card-desc" data-i18n="fall_desc">Triggers SOS if a sudden impact or fall is registered via your device's accelerometer.</p>
+            
+            <div class="fall-sensor-status">
+              <div class="sensor-indicator">
+                <i class="fa-solid fa-gauge-high sensor-icon" id="sensor-icon"></i>
+                <div class="sensor-info">
+                  <div class="sensor-state" id="sensor-state-text" data-i18n="sensor_inactive">Sensor Inactive</div>
+                  <div class="sensor-value" id="sensor-readings">X: 0.0, Y: 0.0, Z: 0.0</div>
+                </div>
+              </div>
+              
+              <div class="fall-actions">
+                <button class="btn btn-outline btn-block" id="toggle-fall-sensor-btn"><i class="fa-solid fa-power-off"></i> <span data-i18n="btn_toggle_sensor">Enable Device Sensors</span></button>
+                <button class="btn btn-danger btn-block" id="simulate-fall-btn"><i class="fa-solid fa-person-falling"></i> <span data-i18n="btn_sim_fall">Simulate Sudden Fall Impact</span></button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW: SAFE ROUTES & MAP -->
+      <section id="view-map" class="content-view">
+        <div class="map-view-grid">
+          
+          <!-- Sidebar Map Control Drawer -->
+          <div class="map-controls-card card">
+            <h2><i class="fa-solid fa-diamond-turn-right"></i> <span data-i18n="routing_title">Safe Route Planner</span></h2>
+            <p class="card-desc" data-i18n="routing_desc">Compare paths scored by local infrastructure, illumination, and crime parameters.</p>
+            
+            <div class="routing-inputs">
+              <div class="input-group">
+                <label data-i18n="route_from">Start Point</label>
+                <div class="input-with-icon">
+                  <i class="fa-solid fa-location-dot src-icon"></i>
+                  <input type="text" id="route-start" value="City Center (Main Square)" placeholder="Current location...">
+                </div>
+              </div>
+              <div class="input-group">
+                <label data-i18n="route_to">Destination</label>
+                <div class="input-with-icon">
+                  <i class="fa-solid fa-location-crosshairs dest-icon"></i>
+                  <input type="text" id="route-end" value="Suburban Residential Area" placeholder="Enter destination...">
+                </div>
+              </div>
+              
+              <div class="routing-btns">
+                <button class="btn btn-outline" id="btn-shortest-route"><span data-i18n="btn_shortest">Shortest Route</span></button>
+                <button class="btn btn-primary" id="btn-safe-route"><i class="fa-solid fa-shield-heart"></i> <span data-i18n="btn_safest">Safest Route</span></button>
+              </div>
+            </div>
+
+            <!-- Route Metrics breakdown -->
+            <div class="route-metrics-panel hidden" id="route-metrics-panel">
+              <h3 data-i18n="metrics_title">Route Safety Metrics</h3>
+              
+              <div class="metrics-grid">
+                <div class="metric-item">
+                  <span class="metric-label" data-i18n="metric_risk">Risk Index:</span>
+                  <span class="metric-val" id="metric-risk-val">-</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label" data-i18n="metric_lighting">Street Lighting:</span>
+                  <span class="metric-val" id="metric-light-val">-</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label" data-i18n="metric_crowd">Foot Traffic:</span>
+                  <span class="metric-val" id="metric-crowd-val">-</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label" data-i18n="metric_crime">Security Zones:</span>
+                  <span class="metric-val" id="metric-crime-val">-</span>
+                </div>
+              </div>
+
+              <div class="route-factors-alert" id="route-factors-desc">
+                <!-- Assessment description -->
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Nearby Service Buttons -->
+            <h3 data-i18n="nearby_title">Find Emergency Services Near Me</h3>
+            <div class="nearby-buttons-grid">
+              <button class="btn btn-service" data-service="police">
+                <i class="fa-solid fa-building-shield"></i>
+                <span data-i18n="srv_police">Police Stations</span>
+              </button>
+              <button class="btn btn-service" data-service="hospital">
+                <i class="fa-solid fa-hospital-user"></i>
+                <span data-i18n="srv_hospital">Hospitals</span>
+              </button>
+              <button class="btn btn-service" data-service="pharmacy">
+                <i class="fa-solid fa-house-medical"></i>
+                <span data-i18n="srv_pharmacy">Pharmacies</span>
+              </button>
+              <button class="btn btn-service" data-service="fire">
+                <i class="fa-solid fa-fire-extinguisher"></i>
+                <span data-i18n="srv_fire">Fire Stations</span>
+              </button>
+              <button class="btn btn-service" data-service="shelter">
+                <i class="fa-solid fa-tent"></i>
+                <span data-i18n="srv_shelters">Safe Shelters</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Map Container -->
+          <div class="map-card card">
+            <div id="map-container"></div>
+            <div class="map-status-overlay" id="map-overlay-status">
+              <i class="fa-solid fa-location-crosshairs fa-spin"></i>
+              <span data-i18n="map_calibrating">Location Agent locating nearest cellular tower coordinates...</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW: VOICE ASSIST -->
+      <section id="view-voice" class="content-view">
+        <div class="voice-view-grid">
+          
+          <div class="card voice-control-card">
+            <h2><i class="fa-solid fa-microphone-lines"></i> <span data-i18n="voice_title">Voice-Activated Emergency Dispatch</span></h2>
+            <p class="card-desc" data-i18n="voice_desc">Activate safe phrase monitors. If you speak any of the distress phrases, the Coordinator Agent will immediately instruct the SOS Agent to trigger alerts.</p>
+            
+            <div class="voice-mic-container">
+              <button class="mic-toggle-btn" id="mic-toggle-btn">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+              <div class="mic-waves hidden" id="mic-waves">
+                <span class="wave"></span>
+                <span class="wave"></span>
+                <span class="wave"></span>
+              </div>
+              <div class="mic-status-label" id="mic-status-label" data-i18n="voice_monitoring_disabled">Voice monitoring is currently disabled</div>
+            </div>
+
+            <div class="distress-phrases-box">
+              <h3 data-i18n="voice_phrases_title">Configured SOS Trigger Phrases</h3>
+              <ul class="phrases-list">
+                <li><i class="fa-solid fa-bullhorn"></i> <code>"help me"</code></li>
+                <li><i class="fa-solid fa-bullhorn"></i> <code>"call emergency contacts"</code></li>
+                <li><i class="fa-solid fa-bullhorn"></i> <code>"i need assistance"</code></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card transcript-card">
+            <h2><i class="fa-solid fa-keyboard"></i> <span data-i18n="voice_transcript_title">Live Audio Transcript Stream</span></h2>
+            <p class="card-desc" data-i18n="voice_transcript_desc">Translates voice signals in real-time. Emits triggers if triggers match.</p>
+            
+            <div class="transcript-console" id="transcript-console">
+              <span class="console-placeholder" data-i18n="voice_placeholder">Start voice monitoring and talk to see live text logs...</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW: AI ADVISOR -->
+      <section id="view-advisor" class="content-view">
+        <div class="advisor-view-grid">
+          
+          <div class="card chat-card">
+            <div class="card-header-flex">
+              <h2><i class="fa-solid fa-robot"></i> <span data-i18n="chat_title">Safety Advisor Agent Chat</span></h2>
+              <span class="badge online-badge" data-i18n="badge_advisor_active">Advisor Agent Online</span>
+            </div>
+            
+            <div class="chat-messages-container" id="chat-messages">
+              <div class="chat-message bot">
+                <div class="message-content">
+                  <p data-i18n="chat_welcome">Hello! I am your SafeSphere Safety Advisor Agent. Ask me questions about crisis procedures, self-defense strategies, home intrusion protocols, fire alerts, or medical actions.</p>
+                </div>
+                <div class="message-time">12:00</div>
+              </div>
+            </div>
+
+            <div class="chat-chips-scroll">
+              <button class="chip-btn" data-query="What if someone is following me?">
+                <i class="fa-solid fa-user-ninja"></i> Someone is following me
+              </button>
+              <button class="chip-btn" data-query="How do I perform CPR in an emergency?">
+                <i class="fa-solid fa-heart-pulse"></i> CPR Directions
+              </button>
+              <button class="chip-btn" data-query="Action protocol for home break-in?">
+                <i class="fa-solid fa-house-chimney-crack"></i> Home intrusion
+              </button>
+              <button class="chip-btn" data-query="What to do during an earthquake?">
+                <i class="fa-solid fa-house-crack"></i> Earthquake protocols
+              </button>
+              <button class="chip-btn" data-query="What are the main emergency numbers in India?">
+                <i class="fa-solid fa-phone"></i> India Emergency Numbers
+              </button>
+            </div>
+
+            <form class="chat-input-form" id="chat-input-form">
+              <input type="text" id="chat-input" placeholder="Type safety query (e.g. Someone is following me...)" required autocomplete="off">
+              <button type="submit" class="btn btn-primary send-chat-btn"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW: TRUSTED CIRCLE -->
+      <section id="view-contacts" class="content-view">
+        <div class="contacts-view-grid">
+          
+          <div class="card contact-form-card">
+            <h2><i class="fa-solid fa-user-plus"></i> <span data-i18n="contacts_add_title">Add New Contact</span></h2>
+            <p class="card-desc" data-i18n="contacts_add_desc">Register coordinates, cell numbers, and email lines for SOS transmissions.</p>
+            
+            <form id="contact-form">
+              <div class="input-group">
+                <label for="contact-name" data-i18n="lbl_contact_name">Full Name</label>
+                <input type="text" id="contact-name" required placeholder="e.g. John Doe">
+              </div>
+              
+              <div class="input-group">
+                <label for="contact-relation" data-i18n="lbl_contact_relation">Relationship</label>
+                <select id="contact-relation" class="form-select">
+                  <option value="Family" data-i18n="opt_family">Family</option>
+                  <option value="Friend" data-i18n="opt_friend">Friend</option>
+                  <option value="Guardian" data-i18n="opt_guardian">Guardian / Caregiver</option>
+                  <option value="Other" data-i18n="opt_other">Other</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="contact-phone" data-i18n="lbl_contact_phone">Phone Number</label>
+                <input type="tel" id="contact-phone" required placeholder="e.g. +91 98765 43210">
+              </div>
+
+              <div class="input-group">
+                <label for="contact-email" data-i18n="lbl_contact_email">Email Address</label>
+                <input type="email" id="contact-email" required placeholder="e.g. safety@family.com">
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-user-check"></i> <span data-i18n="btn_save_contact">Add to Trusted Circle</span></button>
+            </form>
+          </div>
+
+          <div class="card contacts-list-card">
+            <h2><i class="fa-solid fa-address-book"></i> <span data-i18n="contacts_list_title">Trusted Circle Members</span></h2>
+            <p class="card-desc" data-i18n="contacts_list_desc">These contacts are instantly notified upon distress triggers.</p>
+            
+            <div class="contacts-grid" id="contacts-grid-list">
+              <!-- Dynamically populated contacts -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: FAKE INCOMING CALL OVERLAY -->
+  <div class="fake-call-overlay hidden" id="fake-call-overlay">
+    <div class="fake-call-screen">
+      <div class="caller-header">
+        <div class="caller-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <h2 class="caller-name" id="caller-display-name">Dad (Emergency)</h2>
+        <p class="caller-status" id="caller-status-text">Incoming Call...</p>
+      </div>
+
+      <div class="caller-actions-incoming" id="call-incoming-actions">
+        <button class="call-btn decline" id="decline-call-btn">
+          <i class="fa-solid fa-phone-slash"></i>
+        </button>
+        <button class="call-btn accept" id="accept-call-btn">
+          <i class="fa-solid fa-phone"></i>
+        </button>
+      </div>
+
+      <div class="caller-actions-active hidden" id="call-active-actions">
+        <div class="active-call-timer" id="active-call-timer">00:00</div>
+        
+        <div class="helper-phrases">
+          <p class="helper-prompt" data-i18n="fake_call_helper_prompt">Suggested conversational de-escalation scripts:</p>
+          <ul class="helper-list">
+            <li data-i18n="fake_call_s1">"Yes, I'm just about five minutes away from your location."</li>
+            <li data-i18n="fake_call_s2">"Sure, let me share my screen. I see you standing near the market."</li>
+            <li data-i18n="fake_call_s3">"No problem, I have the police contact right on my line, let me conference them."</li>
+          </ul>
+        </div>
+        
+        <button class="call-btn decline btn-full-decline" id="end-call-btn">
+          <i class="fa-solid fa-phone-slash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet Map JS Dependency -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- App JS Scripts -->
+  <script type="module" src="/chatbot.js"></script>
+  <script type="module" src="/map.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
